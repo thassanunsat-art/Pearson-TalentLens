@@ -5,6 +5,9 @@
 talentlens.db
 eval/cache/
 
+# local presentation files (slides, script, demo videos - not in the repo)
+docs/
+
 # python
 __pycache__/
 *.pyc

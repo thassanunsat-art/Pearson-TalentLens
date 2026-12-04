@@ -7,8 +7,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TypeVar
 
-import anthropic
 from pydantic import BaseModel
+
+try:  # Claude is optional: rule-based and Ollama modes must work without the SDK
+    import anthropic
+except Exception:  # not installed, or a broken install (e.g. Windows long-path errors)
+    anthropic = None
 
 
 def _load_dotenv(path: Path = Path(__file__).resolve().parent.parent / ".env") -> None:
@@ -64,13 +68,15 @@ _client: anthropic.Anthropic | None = None
 
 def get_client() -> anthropic.Anthropic:
     global _client
+    if anthropic is None:
+        raise LLMError("ยังไม่ได้ติดตั้งแพ็กเกจ anthropic (pip install anthropic) - ใช้โหมด rule-based หรือโมเดล open-source แทนได้")
     if _client is None:
         _client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY (or an `ant auth login` profile)
     return _client
 
 
 def api_available() -> bool:
-    return bool(os.getenv("ANTHROPIC_API_KEY") or os.getenv("ANTHROPIC_AUTH_TOKEN"))
+    return anthropic is not None and bool(os.getenv("ANTHROPIC_API_KEY") or os.getenv("ANTHROPIC_AUTH_TOKEN"))
 
 
 def image_block(media_type: str, data: bytes) -> dict:
